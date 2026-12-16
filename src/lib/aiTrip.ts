@@ -19,6 +19,7 @@ export interface AiItem {
   who?: string[] // 일부 인원만
   options?: string[] // 후보·대안
   reserved?: boolean
+  photo?: string // 사진 링크
 }
 export interface AiDay {
   date: string

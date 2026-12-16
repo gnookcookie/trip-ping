@@ -5,6 +5,7 @@ import { copyText, shareText } from '../lib/copy'
 import { clearTrip, getTrip } from '../lib/store'
 import { shareUrl } from '../lib/share'
 import { IconMap, IconNav } from './Icons'
+import { PhotoFill } from './PhotoFill'
 
 /** 정보 탭: 일정 공유·관리, 가고 싶은 곳, 숙소 */
 export function TripInfo({ trip, toast, onReimport }: { trip: Trip; toast: (m: string) => void; onReimport: () => void }) {
@@ -63,6 +64,10 @@ export function TripInfo({ trip, toast, onReimport }: { trip: Trip; toast: (m: s
           </button>
         </div>
       </section>
+
+      <Fold title="사진 채우기" sum="Gemini · ChatGPT에게 부탁하기">
+        <PhotoFill toast={toast} />
+      </Fold>
 
       {wish.length > 0 && (
         <Fold title="가고 싶은 곳" sum={`${wish.length}곳 · ${cats.join(' · ')}`}>

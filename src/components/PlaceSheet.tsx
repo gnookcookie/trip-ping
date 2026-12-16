@@ -3,16 +3,17 @@ import type { TripEvent } from '../types'
 import { KIND_COLOR } from '../lib/kind'
 import { directionsUrl, viewUrl } from '../lib/links'
 import { IconClose, IconMap, IconNav, IconPin } from './Icons'
-import { photoFor } from '../lib/photos'
+import { hideBroken, photoFor } from '../lib/photos'
 
 interface Props {
   event: TripEvent | null
   onClose: () => void
   onShowOnMap?: (e: TripEvent) => void
+  onEdit?: (e: TripEvent) => void
 }
 
 /** 아래에서 올라오는 장소 정보 카드. 손잡이를 끌어내리면 닫힌다. */
-export function PlaceSheet({ event, onClose, onShowOnMap }: Props) {
+export function PlaceSheet({ event, onClose, onShowOnMap, onEdit }: Props) {
   const [shown, setShown] = useState<TripEvent | null>(event)
   const [drag, setDrag] = useState(0)
   const startY = useRef<number | null>(null)
@@ -56,7 +57,7 @@ export function PlaceSheet({ event, onClose, onShowOnMap }: Props) {
         </div>
         {photo && (
           <figure className="sheet-photo">
-            <img src={photo.src} alt={e.title} />
+            <img src={photo.src} alt={e.title} referrerPolicy="no-referrer" onError={hideBroken} />
           </figure>
         )}
         <div className="sheet-top" style={{ background: c.bg }}>
@@ -93,7 +94,7 @@ export function PlaceSheet({ event, onClose, onShowOnMap }: Props) {
               </span>
               {e.options.map((o, i) => (
                 <div key={o.name} className="opt">
-                  {photoFor(`${e.id}-opt-${i}`) && <img className="opt-thumb" src={photoFor(`${e.id}-opt-${i}`)!.src} alt="" loading="lazy" />}
+                  {photoFor(`${e.id}-opt-${i}`) && <img className="opt-thumb" src={photoFor(`${e.id}-opt-${i}`)!.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hideBroken} />}
                   <div className="opt-text">
                     <strong>{o.name}</strong>
                     {o.note && <span>{o.note}</span>}
@@ -148,6 +149,7 @@ export function PlaceSheet({ event, onClose, onShowOnMap }: Props) {
               )}
             </>
           )}
+          {onEdit && <button className="btn edit-btn" onClick={() => onEdit(e)}>✏️ 이 일정 고치기</button>}
         </div>
       </section>
     </div>

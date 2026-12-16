@@ -85,3 +85,16 @@ export async function fillCoords(t: AiTrip, onProgress?: (done: number, total: n
   }
   return { trip: out, unsure }
 }
+
+/** 일정 하나의 위치 찾기 (편집할 때). 여행의 다른 장소들 둘레에서만 찾는다 */
+export async function locateOne(it: AiItem, t: AiTrip): Promise<{ lat: number; lng: number } | null> {
+  const q = it.local ?? it.place
+  if (!q || (it.place && !it.local && GENERIC.test(it.place.trim()))) return null
+  const c = median(t.days.flatMap((d) => d.items).filter((i) => i.lat != null && i.type !== '이동'))
+  const box: Box | undefined = c ? [c.lng - 2.2, c.lat + 1.8, c.lng + 2.2, c.lat - 1.8] : undefined
+  const p = (await find(q, box)) ?? (it.place && it.place !== q ? await find(it.place, box) : null)
+  if (!p) return null
+  const home = c ? await countryOf(c.lat, c.lng) : null
+  const here = await countryOf(p.lat, p.lng)
+  return home && here && here !== home && here !== 'KR' ? null : p
+}

@@ -4,12 +4,15 @@ import { getNow } from './lib/time'
 import { fromAi } from './lib/aiTrip'
 import { getTrip, saveTrip, subscribe } from './lib/store'
 import { readSharedFromUrl } from './lib/share'
+import { registerPhotos } from './lib/photos'
 import { Schedule } from './components/Schedule'
 import { PlaceSheet } from './components/PlaceSheet'
 import { TabBar, type Tab } from './components/TabBar'
 import { TripInfo } from './components/TripInfo'
 import { PrepTab } from './components/PrepTab'
 import { Importer } from './components/Importer'
+import { EditSheet, type EditTarget } from './components/EditSheet'
+import { findItem } from './lib/store'
 
 // 지도 라이브러리는 크기가 커서 지도 탭을 열 때 불러온다
 const MapView = lazy(() => import('./components/MapView').then((m) => ({ default: m.MapView })))
@@ -42,7 +45,10 @@ export default function App() {
     return off
   }, [toast])
 
-  const trip = useMemo(() => (saved ? fromAi(saved) : null), [saved])
+  const trip = useMemo(() => {
+    registerPhotos(saved)
+    return saved ? fromAi(saved) : null
+  }, [saved])
   const days = trip?.days ?? []
   const [dayNo, setDayNo] = useState<number | null>(null)
   const day = days.find((d) => d.day === dayNo) ?? days.find((d) => d.date === now.date) ?? days[0]
@@ -50,6 +56,13 @@ export default function App() {
   const [sheet, setSheet] = useState<TripEvent | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
+  const [editing, setEditing] = useState<EditTarget | null>(null)
+  const editEvent = (e: TripEvent) => {
+    const f = findItem(e.id)
+    if (!f) return
+    setSheet(null)
+    setEditing({ date: f[0], item: f[1] })
+  }
   const onFocus = useCallback((id: string) => setFocusId(id), [])
   const showOnMap = (e: TripEvent) => {
     setSheet(null)
@@ -75,7 +88,7 @@ export default function App() {
     <div className="app">
       <main className={`main ${tab === 'map' ? 'full' : ''}`}>
         {tab === 'schedule' && (
-          <Schedule currency={trip.currency} days={days} day={day} now={now} view="group" flights={[]} members={trip.members} me={null} onPickDay={setDayNo} onOpen={setSheet} />
+          <Schedule currency={trip.currency} days={days} day={day} now={now} view="group" flights={[]} members={trip.members} me={null} onPickDay={setDayNo} onOpen={setSheet} onAdd={() => setEditing({ date: day.date })} />
         )}
         {tab === 'map' && (
           <Suspense fallback={<div className="map-loading">지도 불러오는 중…</div>}>
@@ -86,7 +99,8 @@ export default function App() {
         {tab === 'info' && <TripInfo trip={trip} toast={toast} onReimport={() => setImporting(true)} />}
       </main>
       <TabBar tab={tab} onChange={setTab} />
-      <PlaceSheet event={sheet} onClose={() => setSheet(null)} onShowOnMap={tab === 'schedule' ? showOnMap : undefined} />
+      <PlaceSheet event={sheet} onClose={() => setSheet(null)} onShowOnMap={tab === 'schedule' ? showOnMap : undefined} onEdit={editEvent} />
+      {editing && <EditSheet target={editing} days={days} members={trip.members} currency={trip.currency ?? 'JPY'} onClose={() => setEditing(null)} toast={toast} />}
       {Toast}
     </div>
   )

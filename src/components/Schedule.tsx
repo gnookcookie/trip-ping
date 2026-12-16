@@ -2,7 +2,7 @@ import type { Day, Flight, Member, TripEvent } from '../types'
 import { KIND_COLOR } from '../lib/kind'
 import { daysUntil, endOf, fmt, statusOf, toMin, type Now } from '../lib/time'
 import { IconFlag } from './Icons'
-import { photoFor } from '../lib/photos'
+import { hideBroken, photoFor } from '../lib/photos'
 import { money } from '../lib/aiTrip'
 
 const PX_PER_HOUR = 60
@@ -20,14 +20,15 @@ interface Props {
   me: string | null
   onPickDay: (d: number) => void
   onOpen: (e: TripEvent) => void
+  onAdd?: () => void
 }
 
-export function Schedule({ currency = 'JPY', days, day, now, view, flights, members, me, onPickDay, onOpen }: Props) {
+export function Schedule({ currency = 'JPY', days, day, now, view, flights, members, me, onPickDay, onOpen, onAdd }: Props) {
   const st = statusOf(day, now)
   const dday = daysUntil(now, days[0].date)
   const loose = day.events.filter((e) => !e.start)
   const timed = day.events.filter((e) => e.start)
-  const cover = photoFor(`day-${day.day}`) ?? photoFor(day.cover)
+  const cover = photoFor(`day-${day.day}`)
   const spend = day.events.reduce((a, e) => a + (e.cost ?? 0), 0)
 
   return (
@@ -59,7 +60,7 @@ export function Schedule({ currency = 'JPY', days, day, now, view, flights, memb
 
       {cover && (
         <figure className="cover">
-          <img src={cover.src} alt={`${day.label ?? day.day}일차 ${day.title}`} />
+          <img src={cover.src} alt={`${day.label ?? day.day}일차 ${day.title}`} referrerPolicy="no-referrer" onError={hideBroken} />
         </figure>
       )}
 
@@ -116,6 +117,7 @@ export function Schedule({ currency = 'JPY', days, day, now, view, flights, memb
           <TimeBlocks currency={currency} events={timed} now={st.isToday ? now : undefined} currentId={st.current?.id} onOpen={onOpen} />
         </>
       )}
+      {onAdd && <button className="add-item" onClick={onAdd}>＋ 이날 일정 추가</button>}
     </div>
   )
 }

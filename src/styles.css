@@ -469,3 +469,17 @@ textarea.field.area { font-size: 13px; font-family: ui-monospace, monospace; }
 .spend-list li { display: flex; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid #EEF0F5; font-size: 14.5px; }
 .spend-list li span { flex: 1; }
 .spend-list .x { border: 0; background: #F1F3F8; width: 30px; height: 30px; border-radius: 8px; font-size: 16px; color: #6B7280; }
+
+/* 일정 편집 */
+.edit-sheet { max-height: 92vh; overflow-y: auto; }
+.edit-sheet .form { gap: 12px; padding-bottom: 28px; }
+.ef { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: #4B5563; }
+.ef.check { flex-direction: row; align-items: center; gap: 8px; padding-top: 20px; font-size: 15px; color: var(--ink); }
+.ef.check input { width: 22px; height: 22px; }
+select.field { border: 1.5px solid #E3E6EE; border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 15px; background: #fff; }
+.btn.danger { background: #FEE2E2; color: #B91C1C; }
+.edit-btn { width: 100%; margin-top: 10px; background: #F1F3F8; }
+.add-item { display: block; width: calc(100% - 32px); margin: 14px 16px 24px; height: 48px; border: 2px dashed #C3C9D6; border-radius: 14px; background: none; font: inherit; font-weight: 800; color: #4B5563; }
+
+.photo-fill { display: flex; flex-direction: column; gap: 10px; }
+.photo-fill textarea { font-size: 13px; }

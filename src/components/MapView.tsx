@@ -5,7 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { Day, TripEvent } from '../types'
 import { KIND_COLOR } from '../lib/kind'
 import { IconNav, IconTarget } from './Icons'
-import { photoFor } from '../lib/photos'
+import { hideBroken, photoFor } from '../lib/photos'
 import { buildRoute, curve, km, osrmUrl, type Mode, type Segment, type View } from '../lib/route'
 import { legUrl } from '../lib/links'
 import ROUTES_JSON from '../data/routes.json'
@@ -266,7 +266,7 @@ export function MapView({ day, days, onPickDay, prev, view, groupFromDay, focusI
               <div className="mcard-head">
                 <span className={`mnum${e.meetup ? ' meet' : ''}`}>{i + 1}</span>
                 <strong>{e.title}</strong>
-                {photoFor(e.id) && <img className="mthumb" src={photoFor(e.id)!.src} alt="" />}
+                {photoFor(e.id) && <img className="mthumb" src={photoFor(e.id)!.src} alt="" referrerPolicy="no-referrer" onError={hideBroken} />}
               </div>
               <span className="mcard-time" style={{ color: c.ink }}>
                 {e.start ?? e.slot}{e.end ? ` – ${e.end}` : ''}{e.meetup ? ' · 집합' : e.mode === '분산' ? ' · 각자' : ''}

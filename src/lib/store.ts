@@ -3,7 +3,7 @@
  * - 여행 일정: AI 형식 그대로. 공유 링크로 일행에게 전달
  * - 내 체크리스트, 내 지출 기록: 이 폰에만
  */
-import type { AiTrip } from './aiTrip'
+import type { AiItem, AiTrip } from './aiTrip'
 
 export interface SharedTrip extends AiTrip {
   /** 마지막으로 고친 시각 (공유 링크끼리 어느 쪽이 최신인지 비교) */
@@ -58,6 +58,35 @@ export function saveTrip(t: AiTrip & { updatedAt?: string }) {
   emit()
   return trip
 }
+/** 일정 하나 고치거나 추가 (id가 같으면 고치기). 날짜가 바뀌면 그날로 옮긴다 */
+export function upsertItem(date: string, item: AiItem) {
+  const t = getTrip()
+  if (!t) return
+  const it = { ...item, id: item.id ?? rid() }
+  for (const d of t.days) d.items = d.items.filter((x) => x.id !== it.id)
+  const day = t.days.find((d) => d.date === date)
+  if (!day) return
+  day.items.push(it)
+  day.items.sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
+  put(K.trip, { ...t, updatedAt: new Date().toISOString() })
+  emit()
+}
+export function deleteItem(id: string) {
+  const t = getTrip()
+  if (!t) return
+  for (const d of t.days) d.items = d.items.filter((x) => x.id !== id)
+  put(K.trip, { ...t, updatedAt: new Date().toISOString() })
+  emit()
+}
+/** 일정 하나 찾기: [날짜, 일정] */
+export function findItem(id: string): [string, AiItem] | null {
+  for (const d of getTrip()?.days ?? []) {
+    const it = d.items.find((x) => x.id === id)
+    if (it) return [d.date, it]
+  }
+  return null
+}
+
 export function clearTrip() {
   put(K.trip, null)
   put(K.checks, null)
