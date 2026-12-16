@@ -89,7 +89,7 @@ export interface Trip {
   currency?: string
   /** 시간에 묶이지 않은 '가고 싶은 곳' */
   wishlist?: { category: string; name: string; local?: string; note?: string }[]
-  /** 지도 검색에 덧붙일 도시 이름 (예: '후쿠오카') */
+  /** 지도 검색에 덧붙일 도시 이름 (예: '오사카') */
   city?: string
 }
 

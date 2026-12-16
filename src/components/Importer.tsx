@@ -85,17 +85,17 @@ export function Importer({ toast, onBack, onDone }: { toast: (m: string) => void
           <>
             <b>여행 조건을 적고 요청문 복사</b>
             <div className="form">
-              <label>도시<input className="field" value={plan.city} onChange={set('city')} placeholder="후쿠오카" /></label>
+              <label>도시<input className="field" value={plan.city} onChange={set('city')} placeholder="예) 오사카" /></label>
               <div className="row2">
                 <label>가는 날<input className="field" type="date" value={plan.start} onChange={set('start')} /></label>
                 <label>오는 날<input className="field" type="date" value={plan.end} onChange={set('end')} /></label>
               </div>
-              <label>함께 가는 사람 (이름, 쉼표로)<input className="field" value={plan.members} onChange={set('members')} placeholder="진욱, 선호, 병규" /></label>
+              <label>함께 가는 사람 (이름, 쉼표로)<input className="field" value={plan.members} onChange={set('members')} placeholder="예) 나, 민지, 서준" /></label>
               <div className="row2">
-                <label>첫날 도착<input className="field" value={plan.arrive} onChange={set('arrive')} placeholder="10:00 공항" /></label>
-                <label>마지막 날 출발<input className="field" value={plan.leave} onChange={set('leave')} placeholder="18:00 공항" /></label>
+                <label>첫날 도착<input className="field" value={plan.arrive} onChange={set('arrive')} placeholder="예) 10:00 공항 도착" /></label>
+                <label>마지막 날 출발<input className="field" value={plan.leave} onChange={set('leave')} placeholder="예) 18:00 공항 출발" /></label>
               </div>
-              <label>숙소 위치 (정했으면)<input className="field" value={plan.stay} onChange={set('stay')} placeholder="텐진역 근처" /></label>
+              <label>숙소 위치 (정했으면)<input className="field" value={plan.stay} onChange={set('stay')} placeholder="예) 난바역 근처" /></label>
               <div className="chips">
                 {STYLES.map((s) => (
                   <button
@@ -108,8 +108,8 @@ export function Importer({ toast, onBack, onDone }: { toast: (m: string) => void
                   </button>
                 ))}
               </div>
-              <label>꼭 가고 싶은 곳<input className="field" value={plan.must} onChange={set('must')} placeholder="캐널시티, 모츠나베" /></label>
-              <label>1인 하루 예산<input className="field" value={plan.budget} onChange={set('budget')} placeholder="10000엔" /></label>
+              <label>꼭 가고 싶은 곳<input className="field" value={plan.must} onChange={set('must')} placeholder="예) 유니버설 스튜디오, 오코노미야키" /></label>
+              <label>1인 하루 예산<input className="field" value={plan.budget} onChange={set('budget')} placeholder="예) 10000엔" /></label>
             </div>
             <button className="btn dark" disabled={!plan.city || !plan.start || !plan.end} onClick={() => copy(promptPlan(plan))}>요청문 복사</button>
             <p className="muted small">AI가 짠 일정은 영업시간·휴무가 틀릴 수 있어요. 마음에 안 들면 AI에게 "3일차는 여유 있게"처럼 고쳐 달라고 한 뒤 다시 붙여 넣으세요.</p>
