@@ -104,7 +104,7 @@ export function EditSheet({ target, days, members, currency, onClose, toast }: {
   }, [nowKey, changed, it, target.date])
 
   const close = () => {
-    if (changed && !window.confirm('고치던 내용을 버리고 닫을까요?')) return
+    if (changed && !window.confirm('고친 내용을 저장하지 않고 닫을까요?')) return
     clearDraft()
     onClose()
   }
