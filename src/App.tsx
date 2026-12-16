@@ -11,7 +11,7 @@ import { TabBar, type Tab } from './components/TabBar'
 import { TripInfo } from './components/TripInfo'
 import { PrepTab } from './components/PrepTab'
 import { Importer } from './components/Importer'
-import { EditSheet, type EditTarget } from './components/EditSheet'
+import { EditSheet, loadDraft, type EditTarget } from './components/EditSheet'
 import { findItem } from './lib/store'
 
 // 지도 라이브러리는 크기가 커서 지도 탭을 열 때 불러온다
@@ -56,7 +56,8 @@ export default function App() {
   const [sheet, setSheet] = useState<TripEvent | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
-  const [editing, setEditing] = useState<EditTarget | null>(null)
+  // 고치던 일정이 있으면 (구글 지도에 다녀오는 사이 앱이 새로 열린 경우) 그대로 다시 연다
+  const [editing, setEditing] = useState<EditTarget | null>(() => loadDraft())
   const editEvent = (e: TripEvent) => {
     const f = findItem(e.id)
     if (!f) return
@@ -100,7 +101,7 @@ export default function App() {
       </main>
       <TabBar tab={tab} onChange={setTab} />
       <PlaceSheet event={sheet} onClose={() => setSheet(null)} onShowOnMap={tab === 'schedule' ? showOnMap : undefined} onEdit={editEvent} />
-      {editing && <EditSheet target={editing} days={days} members={trip.members} currency={trip.currency ?? 'JPY'} onClose={() => setEditing(null)} toast={toast} />}
+      {editing && trip && <EditSheet target={editing} days={days} members={trip.members} currency={trip.currency ?? 'JPY'} onClose={() => setEditing(null)} toast={toast} />}
       {Toast}
     </div>
   )

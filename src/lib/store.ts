@@ -85,6 +85,7 @@ export function clearTrip() {
   put(K.checks, null)
   try {
     localStorage.removeItem('tp.spends') // 예전 지출 기록
+    localStorage.removeItem('tp.editDraft') // 고치던 일정
   } catch {
     /* 무시 */
   }
