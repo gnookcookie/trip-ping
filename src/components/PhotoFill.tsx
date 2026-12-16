@@ -70,7 +70,7 @@ export function PhotoFill({ toast }: { toast: (m: string) => void }) {
       else bad++
     }
     for (const d of trip.days) for (const it of d.items) if (it.place && ok.has(it.place)) it.photo = ok.get(it.place)
-    saveTrip(trip)
+    if (ok.size) saveTrip({ ...trip, updatedAt: undefined })
     setBusy('')
     setText('')
     toast(`사진 ${ok.size}곳 넣었어요${bad ? ` · 열리지 않는 링크 ${bad}개는 뺐어요` : ''}`)
