@@ -455,20 +455,6 @@ textarea.field.area { font-size: 13px; font-family: ui-monospace, monospace; }
 
 /* 준비 탭 */
 .arrive { width: 100%; margin-top: 10px; }
-.spend-days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.spend-days button { flex: 0 0 auto; width: 40px; height: 36px; border: 0; border-radius: 10px; background: #F1F3F8; font: inherit; font-weight: 800; color: #4B5563; }
-.spend-days button.on { background: var(--ink); color: #fff; }
-.spend-sum { display: flex; align-items: baseline; gap: 8px; padding: 6px 2px; }
-.spend-sum span { font-size: 13px; color: #6B7280; font-weight: 700; }
-.spend-sum strong { font-size: 22px; font-weight: 900; }
-.spend-sum .over { color: #DC2626; }
-.spend-add { display: grid; grid-template-columns: 1fr 92px auto; gap: 6px; }
-.spend-add .num { text-align: right; }
-.spend-add .btn { height: 46px; padding: 0 14px; }
-.spend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.spend-list li { display: flex; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid #EEF0F5; font-size: 14.5px; }
-.spend-list li span { flex: 1; }
-.spend-list .x { border: 0; background: #F1F3F8; width: 30px; height: 30px; border-radius: 8px; font-size: 16px; color: #6B7280; }
 
 /* 일정 편집 */
 .edit-sheet { max-height: 92vh; overflow-y: auto; }

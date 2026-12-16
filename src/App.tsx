@@ -95,7 +95,7 @@ export default function App() {
             <MapView day={day} days={days} onPickDay={setDayNo} prev={days.find((d) => d.day === day.day - 1)} view="group" groupFromDay={1} focusId={focusId} onOpen={setSheet} onFocus={onFocus} />
           </Suspense>
         )}
-        {tab === 'prep' && <PrepTab title={trip.title} city={trip.city} currency={trip.currency ?? 'JPY'} days={days} today={now.date} toast={toast} />}
+        {tab === 'prep' && <PrepTab title={trip.title} city={trip.city} days={days} today={now.date} toast={toast} />}
         {tab === 'info' && <TripInfo trip={trip} toast={toast} onReimport={() => setImporting(true)} />}
       </main>
       <TabBar tab={tab} onChange={setTab} />

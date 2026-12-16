@@ -1,7 +1,7 @@
 /**
  * 저장소: 모두 이 폰 안에만 있다 (서버 없음).
  * - 여행 일정: AI 형식 그대로. 공유 링크로 일행에게 전달
- * - 내 체크리스트, 내 지출 기록: 이 폰에만
+ * - 내 체크리스트: 이 폰에만
  */
 import type { AiItem, AiTrip } from './aiTrip'
 
@@ -9,15 +9,8 @@ export interface SharedTrip extends AiTrip {
   /** 마지막으로 고친 시각 (공유 링크끼리 어느 쪽이 최신인지 비교) */
   updatedAt?: string
 }
-export interface Spend {
-  id: string
-  date: string // 여행 날짜 YYYY-MM-DD
-  title: string
-  amount: number
-  at: string
-}
 
-const K = { trip: 'tp.trip', checks: 'tp.checks', spends: 'tp.spends' }
+const K = { trip: 'tp.trip', checks: 'tp.checks' }
 
 function get<T>(k: string, fallback: T): T {
   try {
@@ -90,7 +83,11 @@ export function findItem(id: string): [string, AiItem] | null {
 export function clearTrip() {
   put(K.trip, null)
   put(K.checks, null)
-  put(K.spends, null)
+  try {
+    localStorage.removeItem('tp.spends') // 예전 지출 기록
+  } catch {
+    /* 무시 */
+  }
   emit()
 }
 
@@ -100,15 +97,5 @@ export function setCheck(item: string, done: boolean) {
   if (done) s.add(item)
   else s.delete(item)
   put(K.checks, [...s])
-  emit()
-}
-
-export const getSpends = () => get<Spend[]>(K.spends, [])
-export function addSpend(s: Omit<Spend, 'id' | 'at'>) {
-  put(K.spends, [...getSpends(), { ...s, id: rid(), at: new Date().toISOString() }])
-  emit()
-}
-export function deleteSpend(id: string) {
-  put(K.spends, getSpends().filter((s) => s.id !== id))
   emit()
 }

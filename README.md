@@ -13,7 +13,7 @@
 
 ## 구조
 - `src/lib/aiTrip.ts`: AI 형식 ↔ 앱 형식. 형식 설명은 `docs/AI_PROMPT.md`, 요청문은 `src/lib/prompts.ts`
-- `src/lib/store.ts`: 이 폰 저장소(일정, 체크리스트, 지출, 메모)
+- `src/lib/store.ts`: 이 폰 저장소(일정, 체크리스트, 메모)
 - `src/lib/share.ts`: 공유 링크 만들기·읽기
 - `src/lib/geocode.ts`, `src/lib/country.ts`: 좌표가 없는 장소 찾기(OpenStreetMap), 다른 나라에 찍힌 좌표 걸러내기(`public/countries.json`, Natural Earth)
 - 지도: OpenFreeMap + MapLibre (키 필요 없음)

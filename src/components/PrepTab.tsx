@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Day } from '../types'
 import items from '../data/checklist.json'
-import { addSpend, deleteSpend, getChecks, getSpends, setCheck, subscribe } from '../lib/store'
-import { money } from '../lib/aiTrip'
+import { getChecks, setCheck, subscribe } from '../lib/store'
 import { copyText, shareText } from '../lib/copy'
 
 interface Item {
@@ -15,8 +14,8 @@ const ITEMS = items as Item[]
 const REQUIRED = ITEMS.filter((i) => !i.optional)
 const MEMO_KEY = 'tp.memo'
 
-/** 준비 탭: 내 체크리스트, 도착 알림, 내 지출 기록, 내 메모 (모두 이 폰에만) */
-export function PrepTab({ title, city, currency, days, today, toast }: { title: string; city?: string; currency: string; days: Day[]; today: string; toast: (m: string) => void }) {
+/** 준비 탭: 내 체크리스트, 도착 알림, 내 메모 (모두 이 폰에만) */
+export function PrepTab({ title, city, days, today, toast }: { title: string; city?: string; days: Day[]; today: string; toast: (m: string) => void }) {
   const [, tick] = useState(0)
   useEffect(() => subscribe(() => tick((n) => n + 1)), [])
   const checks = new Set(getChecks())
@@ -56,56 +55,8 @@ export function PrepTab({ title, city, currency, days, today, toast }: { title: 
         </ul>
       </Fold>
 
-      <Spends currency={currency} days={days} today={today} />
       <Memo toast={toast} title={title} />
     </div>
-  )
-}
-
-function Spends({ currency, days, today }: { currency: string; days: Day[]; today: string }) {
-  const spends = getSpends()
-  const [date, setDate] = useState(days.find((d) => d.date === today)?.date ?? days[0]?.date ?? today)
-  const [t, setT] = useState('')
-  const [amt, setAmt] = useState('')
-  const total = spends.reduce((a, s) => a + s.amount, 0)
-  const dayTotal = spends.filter((s) => s.date === date).reduce((a, s) => a + s.amount, 0)
-  const budget = days.find((d) => d.date === date)?.budget
-  const n = Number(amt.replace(/[^\d.]/g, ''))
-  const add = () => {
-    if (!t.trim() || !n) return
-    addSpend({ date, title: t.trim(), amount: n })
-    setT('')
-    setAmt('')
-  }
-  return (
-    <Fold title="내 지출 기록" sum={spends.length ? `총 ${money(total, currency)} · ${spends.length}건` : '이 폰에만 저장 · 정산은 카카오페이로'}>
-      <div className="spend-days">
-        {days.map((d, i) => (
-          <button key={d.date} className={d.date === date ? 'on' : ''} onClick={() => setDate(d.date)}>
-            <b>{i + 1}</b>
-          </button>
-        ))}
-      </div>
-      <div className="spend-sum">
-        <span>{days.findIndex((d) => d.date === date) + 1}일차 지출</span>
-        <strong>{money(dayTotal, currency)}</strong>
-        {budget ? <span className={dayTotal > budget ? 'over' : ''}>예산 {money(budget, currency)}</span> : null}
-      </div>
-      <div className="spend-add">
-        <input className="field" value={t} onChange={(e) => setT(e.target.value)} placeholder="어디에" />
-        <input className="field num" value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" placeholder={currency} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <button className="btn dark" onClick={add} disabled={!t.trim() || !n}>추가</button>
-      </div>
-      <ul className="spend-list">
-        {spends.filter((s) => s.date === date).map((s) => (
-          <li key={s.id}>
-            <span>{s.title}</span>
-            <b>{money(s.amount, currency)}</b>
-            <button className="x" aria-label={`${s.title} 지우기`} onClick={() => deleteSpend(s.id)}>×</button>
-          </li>
-        ))}
-      </ul>
-    </Fold>
   )
 }
 

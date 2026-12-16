@@ -56,7 +56,7 @@ export function TripInfo({ trip, toast, onReimport }: { trip: Trip; toast: (m: s
           <button
             className="btn small"
             onClick={() => {
-              if (!window.confirm('이 폰에서 여행을 지울까요? 체크리스트·지출 기록도 함께 지워져요.')) return
+              if (!window.confirm('이 폰에서 여행을 지울까요? 체크리스트도 함께 지워져요.')) return
               clearTrip()
             }}
           >
