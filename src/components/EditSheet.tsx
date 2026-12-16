@@ -126,10 +126,21 @@ export function EditSheet({ target, days, members, currency, onClose, toast }: {
           {(place.trim() || local.trim()) && type !== '이동' && (
             <div className="ef pos-box">
               <span>지도 위치 {manual ? '· 직접 넣음' : pos ? '· 자동으로 찾음' : '· 저장할 때 찾아요'}</span>
-              <p className="muted small">지도 핀이 엉뚱한 곳에 있으면: 구글 지도에서 장소를 찾고, 그 자리를 길게 눌러 나오는 숫자(좌표)를 복사해 붙여 넣으세요.</p>
+              <p className="muted small">지도 핀이 엉뚱한 곳에 있으면 구글 지도에서 좌표를 복사해 붙여 넣으세요.</p>
+              <details className="pos-help">
+                <summary>어떻게 복사하나요?</summary>
+                <ol>
+                  <li><b>구글 지도에서 찾기</b>를 눌러 장소를 열어요.</li>
+                  <li>지도에서 그 건물 위를 <b>길게 눌러요</b>. 빨간 핀이 꽂혀요.</li>
+                  <li>아래쪽 카드에 나온 <b>33.52136, 130.53489</b> 같은 숫자를 눌러 복사해요.
+                    <br /><span className="muted">아이폰: 카드를 위로 올리면 숫자가 보여요. 안드로이드: 맨 위 검색창에도 같은 숫자가 있어요.</span></li>
+                  <li>이 앱으로 돌아와 아래 칸에 붙여 넣어요.</li>
+                </ol>
+                <p className="muted">공유 버튼으로 나오는 짧은 링크(maps.app.goo.gl)는 위치를 읽을 수 없어요. 컴퓨터라면 주소창의 주소를 통째로 붙여 넣어도 돼요.</p>
+              </details>
               <div className="pos-row">
                 <a className="btn small" href={searchUrl(local.trim() || place.trim())} target="_blank" rel="noreferrer">구글 지도에서 찾기</a>
-                <input className="field" value={paste} onChange={(e) => onPaste(e.target.value)} placeholder="좌표 붙여 넣기" inputMode="decimal" />
+                <input className="field" value={paste} onChange={(e) => onPaste(e.target.value)} placeholder="예) 33.52136, 130.53489" inputMode="decimal" />
               </div>
               {posMsg && <p className={`small ${manual ? 'ok' : 'warn'}`}>{posMsg}</p>}
             </div>
