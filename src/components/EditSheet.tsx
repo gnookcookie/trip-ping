@@ -4,6 +4,7 @@ import type { AiItem } from '../lib/aiTrip'
 import { deleteItem, getTrip, upsertItem } from '../lib/store'
 import { locateOne } from '../lib/geocode'
 import { IconClose } from './Icons'
+import { parseCoords, searchUrl } from '../lib/coords'
 
 const TYPES = ['식사', '관광', '쇼핑', '온천', '숙소', '이동', '기타']
 
@@ -30,11 +31,26 @@ export function EditSheet({ target, days, members, currency, onClose, toast }: {
   const [reserved, setReserved] = useState(!!it?.reserved)
   const [photo, setPhoto] = useState(it?.photo ?? '')
   const [busy, setBusy] = useState(false)
+  // 지도 핀 위치: 직접 붙여 넣은 좌표가 있으면 그것을 쓰고, 없으면 장소 이름으로 찾는다
+  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(it?.lat != null && it.lng != null ? { lat: it.lat, lng: it.lng } : null)
+  const [manual, setManual] = useState(false)
+  const [paste, setPaste] = useState('')
+  const [posMsg, setPosMsg] = useState('')
+  const onPaste = (v: string) => {
+    setPaste(v)
+    const r = parseCoords(v)
+    if (!v.trim()) return setPosMsg('')
+    if (r === 'short') return setPosMsg('짧은 공유 링크는 위치를 읽을 수 없어요. 지도를 길게 눌러 나오는 숫자(좌표)를 복사해 주세요.')
+    if (!r) return setPosMsg('좌표를 찾지 못했어요. 예) 33.5215, 130.5349')
+    setPos(r)
+    setManual(true)
+    setPosMsg(`이 위치로 할게요 (${r.lat.toFixed(5)}, ${r.lng.toFixed(5)})`)
+  }
 
   const save = async () => {
     if (!title.trim()) return
     setBusy(true)
-    const moved = (it?.place ?? '') !== place.trim() || (it?.local ?? '') !== local.trim()
+    const moved = !manual && ((it?.place ?? '') !== place.trim() || (it?.local ?? '') !== local.trim())
     const next: AiItem = {
       id: it?.id,
       time: start ? (end ? `${start}-${end}` : start) : undefined,
@@ -49,8 +65,8 @@ export function EditSheet({ target, days, members, currency, onClose, toast }: {
       options: options.split(',').map((s) => s.trim()).filter(Boolean),
       reserved: reserved || undefined,
       photo: photo.trim() || undefined,
-      lat: moved ? undefined : it?.lat,
-      lng: moved ? undefined : it?.lng,
+      lat: moved ? undefined : pos?.lat,
+      lng: moved ? undefined : pos?.lng,
     }
     if (!next.options?.length) delete next.options
     // 장소가 바뀌었으면 지도 위치를 다시 찾는다
@@ -107,6 +123,17 @@ export function EditSheet({ target, days, members, currency, onClose, toast }: {
           )}
           <label className="ef"><span>장소 이름</span><input className="field" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="예) 오사카성" /></label>
           <label className="ef"><span>현지어 이름 (지도 검색이 더 정확해져요)</span><input className="field" value={local} onChange={(e) => setLocal(e.target.value)} placeholder="예) 大阪城" /></label>
+          {(place.trim() || local.trim()) && type !== '이동' && (
+            <div className="ef pos-box">
+              <span>지도 위치 {manual ? '· 직접 넣음' : pos ? '· 자동으로 찾음' : '· 저장할 때 찾아요'}</span>
+              <p className="muted small">지도 핀이 엉뚱한 곳에 있으면: 구글 지도에서 장소를 찾고, 그 자리를 길게 눌러 나오는 숫자(좌표)를 복사해 붙여 넣으세요.</p>
+              <div className="pos-row">
+                <a className="btn small" href={searchUrl(local.trim() || place.trim())} target="_blank" rel="noreferrer">구글 지도에서 찾기</a>
+                <input className="field" value={paste} onChange={(e) => onPaste(e.target.value)} placeholder="좌표 붙여 넣기" inputMode="decimal" />
+              </div>
+              {posMsg && <p className={`small ${manual ? 'ok' : 'warn'}`}>{posMsg}</p>}
+            </div>
+          )}
           <div className="row2">
             <label className="ef"><span>1인 비용 ({currency})</span><input className="field" value={cost} onChange={(e) => setCost(e.target.value)} inputMode="decimal" placeholder="0" /></label>
             <label className="ef check"><input type="checkbox" checked={reserved} onChange={(e) => setReserved(e.target.checked)} /> <span>예약했어요</span></label>
